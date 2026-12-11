@@ -655,8 +655,8 @@ impl LedStatus {
 ///
 /// Byte sequence: `A0 00 00 05 27 47 11 17`
 ///
-/// This applet is available on RS-Key firmware; PicoFido's C2 management
-/// response is a separate vendor-command path, not this applet.
+/// This applet is available on RS-Key and Pico FIDO firmware. Pico FIDO
+/// additionally exposes its management information over CTAPHID.
 pub const MANAGEMENT_AID: &[u8] = &[0xA0, 0x00, 0x00, 0x05, 0x27, 0x47, 0x11, 0x17];
 
 /// Management applet instruction codes.

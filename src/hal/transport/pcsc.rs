@@ -14,6 +14,7 @@ use std::{
 
 const RESCUE_PRODUCT_FIDO: u8 = 2;
 const RESCUE_IDENTITY_LEN: usize = 12;
+const RESCUE_MCU_RP2350: u8 = 1;
 const RESCUE_MCU_CODES: [u8; 5] = [0, 1, 2, 3, 4];
 
 static ACTIVE_DEVICE_SERIAL: OnceLock<RwLock<Option<String>>> = OnceLock::new();
@@ -66,10 +67,15 @@ pub(crate) fn probe_device_identity(
     }
 
     let serial = u32::from_be_bytes([data[4] & 0x03, data[5], data[6], data[7]]).to_string();
-    // The Yubico-compatible Management AID exists on RS-Key, while PicoFido
-    // exposes its management response over CTAPHID instead.
-    let firmware_type = if select_aid(card, MANAGEMENT_AID)?.ends_with(&SW_SUCCESS) {
-        FirmwareType::RSKey
+    // Pico FIDO also implements this Management AID. RS-Key runs on RP2350,
+    // while Pico FIDO returns its Rescue firmware version on Management SELECT.
+    let firmware_type = if data[0] == RESCUE_MCU_RP2350 {
+        let management = select_aid(card, MANAGEMENT_AID)?;
+        let pico_version = format!("{}.{}.0", data[2], data[3]);
+        match management.strip_suffix(&SW_SUCCESS) {
+            Some(version) if version != pico_version.as_bytes() => FirmwareType::RSKey,
+            _ => FirmwareType::PicoFido,
+        }
     } else {
         FirmwareType::PicoFido
     };
