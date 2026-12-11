@@ -902,6 +902,7 @@ fn main() {
 
     app.run(move |cx| {
         gpui_kit::init(cx);
+        gpui_kit::component::set_locale("zh-CN");
         Theme::change(ThemeMode::Dark, None, cx);
 
         // Register sidebar toggle keybinding
@@ -947,7 +948,7 @@ fn main() {
             window_bounds: Some(WindowBounds::Windowed(window_bounds)),
 
             titlebar: Some(TitlebarOptions {
-                title: Some("PicoForge".into()),
+                title: Some("PicoForge 简体中文版".into()),
                 appears_transparent: true,
                 traffic_light_position: Some(gpui_kit::point(px(9.0), px(9.0))),
             }),
