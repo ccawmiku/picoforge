@@ -52,9 +52,9 @@ pub enum UsbIdentityPreset {
 impl UsbIdentityPreset {
     pub fn details(&self) -> (SharedString, Option<&'static str>, Option<&'static str>) {
         match self {
-            Self::Custom => ("Custom (Manual Entry)".into(), None, None),
+            Self::Custom => ("自定义（手动输入）".into(), None, None),
             Self::RSKey => ("RS-Key (1209:F1D2)".into(), Some("1209"), Some("F1D2")),
-            Self::Generic => ("Generic (FEFF:FCFD)".into(), Some("FEFF"), Some("FCFD")),
+            Self::Generic => ("通用（FEFF:FCFD）".into(), Some("FEFF"), Some("FCFD")),
             Self::LibreKeys => (
                 "LibreKeys One (1D50:619B)".into(),
                 Some("1D50"),
@@ -153,10 +153,10 @@ pub enum LedDriverType {
 impl LedDriverType {
     pub fn label(&self) -> SharedString {
         match self {
-            Self::PicoGpio => "Pico (Standard GPIO)".into(),
-            Self::PimoroniRgb => "Pimoroni (RGB)".into(),
-            Self::Ws2812Neopixel => "WS2812 (Neopixel)".into(),
-            Self::Esp32Neopixel => "ESP32 Neopixel".into(),
+            Self::PicoGpio => "Pico（普通 GPIO）".into(),
+            Self::PimoroniRgb => "Pimoroni（RGB）".into(),
+            Self::Ws2812Neopixel => "WS2812（NeoPixel）".into(),
+            Self::Esp32Neopixel => "ESP32 NeoPixel".into(),
         }
     }
 
@@ -186,7 +186,7 @@ impl LedColorOrder {
     pub fn label(&self) -> SharedString {
         match self {
             Self::Rgb => "RGB".into(),
-            Self::Grb => "GRB (swap red/green)".into(),
+            Self::Grb => "GRB（交换红色和绿色）".into(),
         }
     }
 
@@ -329,7 +329,7 @@ impl ConfigViewModel {
             .unwrap_or_else(|| "4242".into());
         let current_product_name: SharedString = config
             .map(|c| c.product_name.clone().into())
-            .unwrap_or_else(|| "My Key".into());
+            .unwrap_or_else(|| "我的密钥".into());
         // Blank when there is no phy override — the field then reads as "use the
         // VID-derived default" and isn't written back on save.
         let current_manufacturer: SharedString = config
@@ -367,21 +367,21 @@ impl ConfigViewModel {
         // strings so `config`'s borrow of `cx` ends before the `cx.new` widgets.
         let led_gpio_placeholder = config
             .and_then(|c| c.effective_led_gpio)
-            .map(|g| format!("Firmware default (GPIO {g})"))
-            .unwrap_or_else(|| "Firmware default".to_string());
+            .map(|g| format!("固件默认值（GPIO {g}）"))
+            .unwrap_or_else(|| "固件默认值".to_string());
         let touch_placeholder = config
             .and_then(|c| c.effective_touch_timeout)
-            .map(|t| format!("Firmware default ({t}s)"))
-            .unwrap_or_else(|| "Firmware default (30s)".to_string());
+            .map(|t| format!("固件默认值（{t} 秒）"))
+            .unwrap_or_else(|| "固件默认值（30 秒）".to_string());
         let default_driver_label = config
             .and_then(|c| c.effective_led_driver)
             .and_then(|d| {
                 LedDriverType::all()
                     .iter()
                     .find(|x| x.value() == d)
-                    .map(|x| format!("Firmware default — {}", x.label()))
+                    .map(|x| format!("固件默认值 · {}", x.label()))
             })
-            .unwrap_or_else(|| "Firmware default".to_string());
+            .unwrap_or_else(|| "固件默认值".to_string());
 
         let mut led_status_steady = false;
         let mut led_status_colors = [0; 4];
@@ -464,7 +464,7 @@ impl ConfigViewModel {
             cx.new(|cx| InputState::new(window, cx).default_value(current_product_name.clone()));
         let manufacturer_input = cx.new(|cx| {
             InputState::new(window, cx)
-                .placeholder("VID-derived default")
+                .placeholder("使用 VID 对应的默认值")
                 .default_value(current_manufacturer.clone())
         });
 
@@ -616,7 +616,7 @@ impl ConfigViewModel {
                     this.device.update(cx, |repo, repo_cx| {
                         repo.refresh(repo_cx);
                     });
-                    let err_msg = "Device changed before write could complete. Refresh and try again.".to_string();
+                    let err_msg = "写入完成前设备已变化。请刷新后重试。".to_string();
                     match &dialog_handle {
                         StatusDialogHandle::Pin(dh) => {
                             let _ = dh.update(cx, |d, cx| d.set_error(err_msg, cx));
@@ -636,9 +636,9 @@ impl ConfigViewModel {
             // user presence for config writes on both FIDO and Rescue paths.
             cx.update(|cx| {
                 let msg = if method_clone == DeviceMethod::Fido {
-                    "Applying configuration... Touch your device if it flashes."
+                    "正在应用配置…指示灯闪烁时请按下设备按钮。"
                 } else {
-                    "Applying configuration... Press the device button to confirm."
+                    "正在应用配置…请按下设备按钮确认。"
                 };
                 match &dialog {
                     StatusDialogHandle::Pin(dh) => {
@@ -690,7 +690,7 @@ impl ConfigViewModel {
 
                 match result {
                     Ok(msg) => {
-                        log::info!("Success: {}", msg);
+                        log::info!("成功：{}", msg);
 
                         if let Some(fs) = &fresh_state {
                             let serial_matches = expected_serial.as_deref()
@@ -720,7 +720,7 @@ impl ConfigViewModel {
                             StatusDialogHandle::Pin(dh) => {
                                 let _ = dh.update(cx, |d, cx| {
                                     d.set_success(
-                                        "Configuration applied successfully.".to_string(),
+                                        "配置已应用。".to_string(),
                                         cx,
                                     );
                                 });
@@ -728,7 +728,7 @@ impl ConfigViewModel {
                             StatusDialogHandle::Status(dh) => {
                                 let _ = dh.update(cx, |d, cx| {
                                     d.set_success(
-                                        "Configuration applied successfully.".to_string(),
+                                        "配置已应用。".to_string(),
                                         cx,
                                     );
                                 });
@@ -736,14 +736,14 @@ impl ConfigViewModel {
                         }
                     }
                     Err(e) => {
-                        log::error!("Error saving config: {}", e);
+                        log::error!("保存配置出错：{}", e);
 
-                        let mut err_msg = format!("Failed to apply configuration: {}", e);
+                        let mut err_msg = format!("应用配置失败：{}", e);
 
                         if method == DeviceMethod::Fido && err_msg.contains("0x3E") {
-                            err_msg = "The device firmware does not support being configured in fido only communication mode. \nHave a look at the troubleshooting guide to fix this".to_string();
+                            err_msg = "此固件不支持在仅 FIDO 通信模式下写入配置。\n请参阅故障排查指南。".to_string();
                         } else if method == DeviceMethod::Fido && err_msg.contains("0x27") {
-                            err_msg = "Configuration denied (Status: 0x27). This usually means the operation timed out waiting for you to touch the device's button, or the PIN token was rejected.".to_string();
+                            err_msg = "配置请求被拒绝（状态码 0x27）。可能是按键确认超时，或 PIN 令牌被拒绝。".to_string();
                         }
 
                         match &dialog_handle {
@@ -777,11 +777,11 @@ impl ConfigViewModel {
         let view_handle = cx.entity().downgrade();
 
         dialog::open_pin_prompt(
-            "Authentication Required",
-            "Enter your device PIN to apply changes.",
-            "Enter FIDO PIN",
+            "需要身份验证",
+            "输入设备 PIN 以应用更改。",
+            "输入 FIDO PIN",
             None,
-            "Confirm",
+            "确认",
             window,
             cx,
             move |pin, dialog_handle, cx| {
@@ -995,7 +995,7 @@ impl ConfigViewModel {
         let apps_changed = current_apps_enabled.is_some_and(|e| e != self.usb_apps_enabled);
 
         if !has_changes && !led_changed && !apps_changed {
-            log::info!("No changes detected");
+            log::info!("没有检测到更改");
             return;
         }
 
@@ -1015,8 +1015,7 @@ impl ConfigViewModel {
             if Self::status_supports_legacy_fido_config(status) || is_rskey {
                 self.open_pin_dialog(phy, led, apps, window, cx);
             } else {
-                let handle =
-                    dialog::open_status_dialog("Configuration Requires Rescue Mode", window, cx);
+                let handle = dialog::open_status_dialog("配置需要恢复模式", window, cx);
                 self.write_config_to_device(
                     phy,
                     led,
@@ -1028,7 +1027,7 @@ impl ConfigViewModel {
                 );
             }
         } else {
-            let handle = dialog::open_status_dialog("Applying Configuration", window, cx);
+            let handle = dialog::open_status_dialog("正在应用配置", window, cx);
             self.write_config_to_device(
                 phy,
                 led,
@@ -1112,7 +1111,7 @@ impl ConfigViewModel {
             .unwrap_or_else(|| "4242".into());
         let new_product = config
             .map(|c| c.product_name.clone())
-            .unwrap_or_else(|| "My Key".into());
+            .unwrap_or_else(|| "我的密钥".into());
         let new_gpio = config
             .and_then(|c| c.led_gpio)
             .map(|g| g.to_string())

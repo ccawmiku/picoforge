@@ -202,7 +202,7 @@ impl ApplicationRoot {
                 };
                 let current = selected_serial.as_deref() == Some(key.serial.as_str());
                 let label = if current {
-                    format!("{firmware_name} · {} (current)", key.serial)
+                    format!("{firmware_name} · {}（当前）", key.serial)
                 } else {
                     format!("{firmware_name} · {}", key.serial)
                 };
@@ -226,11 +226,11 @@ impl ApplicationRoot {
                 .children(choices);
             let body = v_flex()
                 .gap_2()
-                .child("PicoForge found more than one supported key. Choose which key to use.")
+                .child("PicoForge 找到了多个受支持的密钥。请选择要使用的密钥。")
                 .child(choices);
 
             let dialog = dialog
-                .title("Choose a security key")
+                .title("选择安全密钥")
                 .child(body)
                 .close_button(false)
                 .overlay_closable(false)
@@ -240,7 +240,7 @@ impl ApplicationRoot {
                 dialog.footer(
                     gpui_kit::component::dialog::DialogFooter::new().children(vec![
                         gpui_kit::component::button::Button::new("keep-current-key")
-                            .label("Cancel")
+                            .label("取消")
                             .on_click(move |_, window, cx| {
                                 app.update(cx, |this, _| this.device_picker_open = false);
                                 window.close_dialog(cx);
@@ -263,7 +263,7 @@ impl Render for ApplicationRoot {
         let connected_key_count = self.models.device.read(cx).connected_keys.len();
         let device_switcher = if connected_key_count > 1 {
             gpui_kit::component::button::Button::new("switch-security-key")
-                .label(format!("{connected_key_count} security keys"))
+                .label(format!("{connected_key_count} 个安全密钥"))
                 .on_click(cx.listener(|this, _, window, cx| {
                     this.open_device_picker(window, cx);
                 }))
@@ -472,7 +472,7 @@ impl Render for ApplicationRoot {
         } else {
             "icons/chevron-left.svg"
         };
-        let toggle_tooltip = if collapsed { "Expand" } else { "Collapse" };
+        let toggle_tooltip = if collapsed { "展开" } else { "折叠" };
 
         let toggle_btn = div()
             .id("sidebar-toggle-zone")

@@ -63,8 +63,7 @@ impl OffboardViewModel {
 
     pub(super) fn open_confirm(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let serial = self.serial(cx);
-        let confirm =
-            cx.new(|cx| InputState::new(window, cx).placeholder("Type OFFBOARD to confirm"));
+        let confirm = cx.new(|cx| InputState::new(window, cx).placeholder("输入 OFFBOARD 以确认"));
         let view = cx.entity().downgrade();
         let submit = {
             let confirm = confirm.clone();
@@ -73,13 +72,13 @@ impl OffboardViewModel {
                 if confirm.read(cx).text().to_string().trim() != "OFFBOARD" {
                     let _ = view.update(cx, |_, cx| {
                         cx.emit(OffboardEvent::Notification(
-                            "Type OFFBOARD exactly to confirm".into(),
+                            "请完整输入 OFFBOARD 以确认".into(),
                         ))
                     });
                     return;
                 }
                 window.close_dialog(cx);
-                let status = dialog::open_status_dialog("Offboarding", window, cx);
+                let status = dialog::open_status_dialog("正在退役", window, cx);
                 let serial = serial.clone();
                 let _ = view.update(cx, |this, cx| this.run_offboard(serial, status, cx));
             })
@@ -90,15 +89,15 @@ impl OffboardViewModel {
             let btn = submit.clone();
             let serial = serial.clone();
             dialog
-                .title("Offboard Device")
+                .title("退役设备")
                 .child(format!(
-                    "This ERASES everything on device {serial}: OTP slots, OATH, PIV, OpenPGP, the FIDO seed, passkeys, PINs, and org attestation — then writes a signed wipe receipt. It cannot be undone and needs several touches."
+                    "这将擦除设备 {serial} 上的全部内容，包括 OTP 槽位、OATH、PIV、OpenPGP、FIDO 种子、通行密钥、PIN 和企业证明，并生成签名回执。此操作无法撤销，需要多次按键确认。"
                 ))
                 .child(
                     gpui_kit::component::v_flex()
                         .gap_2()
                         .pb_2()
-                        .child("Confirmation")
+                        .child("确认")
                         .child(gpui_kit::component::input::Input::new(&confirm)),
                 )
                 .on_ok(move |_, window, cx| {
@@ -109,11 +108,11 @@ impl OffboardViewModel {
                     let s = btn.clone();
                     gpui_kit::component::dialog::DialogFooter::new().children(vec![
                         gpui_kit::component::button::Button::new("cancel")
-                            .label("Cancel")
+                            .label("取消")
                             .on_click(|_, window, cx| window.close_dialog(cx)),
                         gpui_kit::component::button::Button::new("go")
                             .danger()
-                            .label("Offboard")
+                            .label("退役")
                             .on_click(move |_, window, cx| s(window, cx)),
                     ])
                 })
@@ -131,10 +130,7 @@ impl OffboardViewModel {
         }
         self.loading = true;
         let _ = status.update(cx, |d, cx| {
-            d.set_loading(
-                "Wiping… touch the device (BOOTSEL) when it blinks (several times).",
-                cx,
-            )
+            d.set_loading("正在擦除…每次指示灯闪烁时请按下 BOOTSEL。", cx)
         });
         cx.notify();
         let weak = cx.entity().downgrade();
@@ -149,13 +145,13 @@ impl OffboardViewModel {
                     Ok(report) => {
                         let msg = if report.all_ok() {
                             if report.signed {
-                                "Offboarded — all applets wiped, receipt signed.".to_string()
+                                "设备已退役，全部应用已擦除，回执已签名。".to_string()
                             } else {
-                                "Offboarded — all applets wiped (receipt UNSIGNED: no OTP DEVK)."
+                                "设备已退役，全部应用已擦除。由于没有 OTP DEVK，回执未签名。"
                                     .to_string()
                             }
                         } else {
-                            format!("Offboard finished WITH FAILURES: {:?}", report.failures())
+                            format!("退役已结束，但有失败项：{:?}", report.failures())
                         };
                         this.report = Some(report);
                         let _ = status.update(cx, |d, cx| d.set_success(msg, cx));
@@ -194,10 +190,10 @@ impl OffboardViewModel {
             };
             let _ = view.update(cx, |_, cx| match std::fs::write(&path, json) {
                 Ok(_) => cx.emit(OffboardEvent::Notification(format!(
-                    "Receipt saved to {}",
+                    "回执已保存到 {}",
                     path.display()
                 ))),
-                Err(e) => cx.emit(OffboardEvent::Notification(format!("Save failed: {e}"))),
+                Err(e) => cx.emit(OffboardEvent::Notification(format!("保存失败：{e}"))),
             });
         }));
     }

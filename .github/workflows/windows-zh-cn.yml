@@ -1,0 +1,32 @@
+name: PicoForge Windows 简体中文版
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      CARGO_PROFILE_RELEASE_LTO: 'false'
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '16'
+    steps:
+      - uses: actions/checkout@v7
+      - name: 检查 Rust 工具链
+        run: rustup show
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: windows-zh-cn
+      - name: 检查代码格式
+        run: cargo fmt --all -- --check
+      - name: 编译 Windows x64 便携版
+        run: cargo build --locked --release
+      - uses: actions/upload-artifact@v6
+        with:
+          name: PicoForge-zh-CN-Windows-x64
+          path: target/release/picoforge.exe
+          if-no-files-found: error

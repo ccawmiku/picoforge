@@ -891,7 +891,7 @@ mod tests {
             usb_info: Some(UsbDeviceInfo {
                 vid: Some(vid),
                 pid: Some(pid),
-                product_name: format!("Key {serial}"),
+                product_name: format!("密钥 {serial}"),
                 manufacturer: Some("RS-Key".into()),
                 release_number: Some(0x0BF6),
             }),
@@ -910,7 +910,7 @@ mod tests {
             (status.config.vid.as_str(), status.config.pid.as_str()),
             ("1209", "F1D2")
         );
-        assert_eq!(status.config.product_name, "Key selected");
+        assert_eq!(status.config.product_name, "已选择密钥");
         assert_eq!(status.info.manufacturer.as_deref(), Some("RS-Key"));
         assert_eq!(status.info.bcd_device, Some(0x0BF6));
     }
@@ -932,8 +932,8 @@ mod tests {
         let mut current = status("selected");
         current.config.vid = "1234".into();
         current.config.pid = "ABCD".into();
-        current.config.product_name = "Custom key".into();
-        current.info.manufacturer = Some("Custom manufacturer".into());
+        current.config.product_name = "自定义密钥".into();
+        current.info.manufacturer = Some("自定义制造商".into());
         current.info.bcd_device = Some(0x0BF7);
         assert_eq!(
             DeviceRepo::complete_status(current.clone(), &repo.connected_keys),

@@ -62,7 +62,7 @@ impl PasskeysViewModel {
         self.loading = true;
         cx.notify();
 
-        log::info!("Unlocking FIDO storage...");
+        log::info!("正在解锁 FIDO 存储…");
         let weak_self = cx.entity().downgrade();
 
         self._task = Some(cx.spawn(async move |_, cx| {
@@ -76,18 +76,18 @@ impl PasskeysViewModel {
                 this.loading = false;
                 match result {
                     Ok(creds) => {
-                        log::info!("Storage unlocked. {} credentials found.", creds.len());
+                        log::info!("存储已解锁，找到 {} 个凭据。", creds.len());
                         this.unlocked = true;
                         this.cached_pin = Some(pin);
                         this.credentials = creds;
                         let _ = dialog_handle.update(cx, |d, cx| {
-                            d.set_success("Storage unlocked successfully.".to_string(), cx);
+                            d.set_success("存储已解锁。".to_string(), cx);
                         });
                     }
                     Err(e) => {
-                        log::error!("Failed to unlock storage: {}", e);
+                        log::error!("解锁存储失败：{}", e);
                         let _ = dialog_handle.update(cx, |d, cx| {
-                            d.set_error(format!("Failed to unlock: {}", e), cx);
+                            d.set_error(format!("解锁失败：{}", e), cx);
                         });
                     }
                 }
@@ -116,7 +116,7 @@ impl PasskeysViewModel {
         self.loading = true;
         cx.notify();
 
-        log::info!("Deleting credential...");
+        log::info!("正在删除凭据…");
         let weak_self = cx.entity().downgrade();
 
         self._task = Some(cx.spawn(async move |_, cx| {
@@ -127,17 +127,17 @@ impl PasskeysViewModel {
 
             let _ = weak_self.update(cx, |this, cx| match result {
                 Ok(_) => {
-                    log::info!("Credential deleted successfully.");
+                    log::info!("凭据已删除。");
                     let _ = dialog_handle.update(cx, |d, cx| {
-                        d.set_success("Credential deleted successfully.".to_string(), cx);
+                        d.set_success("凭据已删除。".to_string(), cx);
                     });
                     this.sync_fido_state(None, cx);
                 }
                 Err(e) => {
-                    log::error!("Error deleting credential: {}", e);
+                    log::error!("删除凭据失败：{}", e);
                     this.loading = false;
                     let _ = dialog_handle.update(cx, |d, cx| {
-                        d.set_error(format!("Error deleting: {}", e), cx);
+                        d.set_error(format!("删除失败：{}", e), cx);
                     });
                     cx.notify();
                 }
@@ -198,11 +198,11 @@ impl PasskeysViewModel {
         let view_handle = cx.entity().downgrade();
 
         dialog::open_pin_prompt(
-            "Unlock Storage",
-            "Enter your device PIN to view saved passkeys",
-            "Enter FIDO PIN",
+            "解锁存储",
+            "输入设备 PIN 以查看已保存的通行密钥",
+            "输入 FIDO PIN",
             None,
-            "Unlock",
+            "解锁",
             window,
             cx,
             move |pin, dialog_handle, cx| {
@@ -226,9 +226,9 @@ impl PasskeysViewModel {
         let view_handle = cx.entity().downgrade();
 
         dialog::open_confirm(
-            "Delete Passkey",
-            format!("Are you sure you want to delete the passkey for {}?", name),
-            "Delete",
+            "删除通行密钥",
+            format!("确定删除 {} 的通行密钥吗？", name),
+            "删除",
             gpui_kit::component::button::ButtonVariant::Danger,
             window,
             cx,
@@ -272,7 +272,7 @@ impl PasskeysViewModel {
         self.loading = true;
         cx.notify();
 
-        log::info!("Setting up FIDO PIN...");
+        log::info!("正在设置 FIDO PIN…");
         let weak_self = cx.entity().downgrade();
 
         self._task = Some(cx.spawn(async move |_, cx| {
@@ -285,15 +285,15 @@ impl PasskeysViewModel {
                 Ok(msg) => {
                     log::info!("PIN configured: {}", msg);
                     let _ = dialog_handle.update(cx, |d, cx| {
-                        d.set_success("PIN configured successfully.".to_string(), cx);
+                        d.set_success("PIN 已设置。".to_string(), cx);
                     });
                     this.sync_fido_state(None, cx);
                 }
                 Err(e) => {
-                    log::error!("PIN setup failed: {}", e);
+                    log::error!("设置 PIN 失败：{}", e);
                     this.loading = false;
                     let _ = dialog_handle.update(cx, |d, cx| {
-                        d.set_error(format!("Error: {}", e), cx);
+                        d.set_error(format!("错误：{}", e), cx);
                     });
                     cx.notify();
                 }
@@ -324,17 +324,17 @@ impl PasskeysViewModel {
 
         let current_pin = cx.new(|cx| {
             gpui_kit::component::input::InputState::new(window, cx)
-                .placeholder("Enter current PIN")
+                .placeholder("输入当前 PIN")
                 .masked(true)
         });
         let new_pin = cx.new(|cx| {
             gpui_kit::component::input::InputState::new(window, cx)
-                .placeholder("Enter new PIN")
+                .placeholder("输入新 PIN")
                 .masked(true)
         });
         let confirm_pin = cx.new(|cx| {
             gpui_kit::component::input::InputState::new(window, cx)
-                .placeholder("Confirm new PIN")
+                .placeholder("再次输入新 PIN")
                 .masked(true)
         });
 
@@ -363,14 +363,16 @@ impl PasskeysViewModel {
                 if !new_val.is_empty() {
                     if new_val != confirm_val {
                         let _ = view2.update(cx, |_, cx| {
-                            cx.emit(PasskeysEvent::Notification("PINs do not match".to_string()));
+                            cx.emit(PasskeysEvent::Notification(
+                                "两次输入的 PIN 不一致".to_string(),
+                            ));
                         });
                         return;
                     }
                     if new_val.len() < min_len as usize {
                         let _ = view2.update(cx, |_, cx| {
                             cx.emit(PasskeysEvent::Notification(format!(
-                                "PIN must be at least {} characters",
+                                "PIN 至少需要 {} 个字符",
                                 min_len
                             )));
                         });
@@ -378,8 +380,7 @@ impl PasskeysViewModel {
                     }
                 }
                 window.close_dialog(cx);
-                let status_handle =
-                    dialog::open_status_dialog("Update Minimum PIN Length", window, cx);
+                let status_handle = dialog::open_status_dialog("更新 PIN 最小长度", window, cx);
                 let _ = view2.update(cx, |this, cx| {
                     this.update_min_length(current_val, min_len, new_val, status_handle, cx);
                 });
@@ -396,29 +397,27 @@ impl PasskeysViewModel {
             let _ = window;
 
             dialog
-                .title("Update Minimum PIN Length")
-                .child(
-                    "Set the minimum allowed PIN length (4-63 characters) and enter a new PIN that meets this requirement.",
-                )
+                .title("更新 PIN 最小长度")
+                .child("设置允许的 PIN 最小长度（4–63 个字符），并输入符合要求的新 PIN。")
                 .child(
                     gpui_kit::component::v_flex()
                         .gap_4()
                         .pb_4()
                         .child(
-                             gpui_kit::component::v_flex()
+                            gpui_kit::component::v_flex()
                                 .gap_2()
                                 .child(label_view.clone())
-                                .child(gpui_kit::component::slider::Slider::new(&slider_handle))
+                                .child(gpui_kit::component::slider::Slider::new(&slider_handle)),
                         )
-                        .child("Current PIN")
+                        .child("当前 PIN")
                         .child(gpui_kit::component::input::Input::new(&current))
                         .child(
-                             gpui_kit::component::v_flex()
+                            gpui_kit::component::v_flex()
                                 .gap_2()
-                                .child(format!("New PIN (min {} chars)", current_min))
-                                .child(gpui_kit::component::input::Input::new(&new_pin_value))
+                                .child(format!("新 PIN（至少 {} 个字符）", current_min))
+                                .child(gpui_kit::component::input::Input::new(&new_pin_value)),
                         )
-                        .child("Confirm New PIN")
+                        .child("确认新 PIN")
                         .child(gpui_kit::component::input::Input::new(&confirm)),
                 )
                 .on_ok(move |_, window, cx| {
@@ -429,11 +428,11 @@ impl PasskeysViewModel {
                     let submit_clone = submit_for_btn.clone();
                     gpui_kit::component::dialog::DialogFooter::new().children(vec![
                         gpui_kit::component::button::Button::new("cancel")
-                            .label("Cancel")
+                            .label("取消")
                             .on_click(|_, window, cx| window.close_dialog(cx)),
                         gpui_kit::component::button::Button::new("update")
                             .primary()
-                            .label("Update")
+                            .label("更新")
                             .on_click(move |_, window, cx| {
                                 submit_clone(window, cx);
                             }),
@@ -455,7 +454,7 @@ impl PasskeysViewModel {
         self.loading = true;
         cx.notify();
 
-        log::info!("Changing FIDO PIN...");
+        log::info!("正在更改 FIDO PIN…");
         let weak_self = cx.entity().downgrade();
         let new_for_sync = new.clone();
 
@@ -469,15 +468,15 @@ impl PasskeysViewModel {
                 Ok(msg) => {
                     log::info!("PIN changed: {}", msg);
                     let _ = dialog_handle.update(cx, |d, cx| {
-                        d.set_success("PIN changed successfully.".to_string(), cx);
+                        d.set_success("PIN 已更改。".to_string(), cx);
                     });
                     this.sync_fido_state(Some(new_for_sync), cx);
                 }
                 Err(e) => {
-                    log::error!("PIN change failed: {}", e);
+                    log::error!("更改 PIN 失败：{}", e);
                     this.loading = false;
                     let _ = dialog_handle.update(cx, |d, cx| {
-                        d.set_error(format!("Error: {}", e), cx);
+                        d.set_error(format!("错误：{}", e), cx);
                     });
                     cx.notify();
                 }
@@ -498,7 +497,7 @@ impl PasskeysViewModel {
         }
         self.loading = true;
         cx.notify();
-        log::info!("Updating minimum PIN length to {}...", min_len);
+        log::info!("正在将 PIN 最小长度更新为 {}…", min_len);
         let weak_self = cx.entity().downgrade();
 
         self._task = Some(cx.spawn(async move |_, cx| {
@@ -511,11 +510,11 @@ impl PasskeysViewModel {
                 .await;
 
             if let Err(e) = res_len {
-                log::error!("Failed to set minimum PIN length: {}", e);
+                log::error!("设置 PIN 最小长度失败：{}", e);
                 let _ = weak_self.update(cx, |this, cx| {
                     this.loading = false;
                     let _ = status_handle.update(cx, |status_content, cx| {
-                        status_content.set_error(format!("Failed to set length: {}", e), cx);
+                        status_content.set_error(format!("设置长度失败：{}", e), cx);
                     });
                     cx.notify();
                 });
@@ -532,29 +531,27 @@ impl PasskeysViewModel {
                     .await;
                 let _ = weak_self.update(cx, |this, cx| match res_pin {
                     Ok(_) => {
-                        log::info!("Minimum length and PIN updated successfully.");
+                        log::info!("PIN 及其最小长度已更新。");
                         let _ = status_handle.update(cx, |status_content, cx| {
-                            status_content
-                                .set_success("Minimum length and PIN updated.".to_string(), cx);
+                            status_content.set_success("PIN 及其最小长度已更新。".to_string(), cx);
                         });
                         this.sync_fido_state(Some(new_pin_for_sync), cx);
                     }
                     Err(e) => {
-                        log::error!("Length set, but PIN change failed: {}", e);
+                        log::error!("最小长度已设置，但更改 PIN 失败：{}", e);
                         this.loading = false;
                         let _ = status_handle.update(cx, |status_content, cx| {
                             status_content
-                                .set_error(format!("Length set, but PIN change failed: {}", e), cx);
+                                .set_error(format!("最小长度已设置，但更改 PIN 失败：{}", e), cx);
                         });
                         cx.notify();
                     }
                 });
             } else {
                 let _ = weak_self.update(cx, |this, cx| {
-                    log::info!("Minimum PIN length updated to {}.", min_len);
+                    log::info!("PIN 最小长度已更新为 {}。", min_len);
                     let _ = status_handle.update(cx, |status_content, cx| {
-                        status_content
-                            .set_success(format!("Minimum length updated to {}.", min_len), cx);
+                        status_content.set_success(format!("最小长度已更新为 {}。", min_len), cx);
                     });
                     this.sync_fido_state(None, cx);
                 });
@@ -574,7 +571,7 @@ impl PasskeysViewModel {
         self.csr_loading = true;
         cx.notify();
 
-        log::info!("Request Attestation CSR...");
+        log::info!("正在请求企业证明 CSR…");
         let weak_self = cx.entity().downgrade();
 
         self._task = Some(cx.spawn(async move |_, cx| {
@@ -588,19 +585,19 @@ impl PasskeysViewModel {
                 this.csr_loading = false;
                 match result {
                     Ok(pem) => {
-                        log::info!("CSR retrieved successfully ({} bytes).", pem.len());
+                        log::info!("CSR 已获取（{} 字节）。", pem.len());
                         this.csr_pem = Some(pem);
                         let _ = status_handle.update(cx, |status_content, cx| {
                             status_content.set_success(
-                                "CSR retrieved from device. Click \"View CSR\" to inspect or save it.".to_string(),
+                                "已从设备获取 CSR。点击「查看 CSR」可查看或保存。".to_string(),
                                 cx,
                             );
                         });
                     }
                     Err(e) => {
-                        log::error!("Failed to retrieve CSR: {}", e);
+                        log::error!("获取 CSR 失败：{}", e);
                         let _ = status_handle.update(cx, |status_content, cx| {
-                            status_content.set_error(format!("Failed to retrieve CSR: {}", e), cx);
+                            status_content.set_error(format!("获取 CSR 失败：{}", e), cx);
                         });
                     }
                 }
@@ -646,9 +643,9 @@ impl PasskeysViewModel {
                         });
                     }
                     Err(e) => {
-                        log::error!("Certificate upload failed: {}", e);
+                        log::error!("上传证书失败：{}", e);
                         let _ = dialog_handle.update(cx, |d, cx| {
-                            d.set_error(format!("Upload failed: {}", e), cx);
+                            d.set_error(format!("上传失败：{}", e), cx);
                         });
                     }
                 }
@@ -661,11 +658,11 @@ impl PasskeysViewModel {
         let view_handle = cx.entity().downgrade();
 
         dialog::open_pin_prompt(
-            "Enable Enterprise Attestation",
-            "Enter your device PIN to enable enterprise attestation",
-            "Enter FIDO PIN",
-            Some("This operation is irreversible"),
-            "Enable",
+            "启用企业证明",
+            "输入设备 PIN 以启用企业证明",
+            "输入 FIDO PIN",
+            Some("此操作无法撤销"),
+            "启用",
             window,
             cx,
             move |pin, dialog_handle, cx| {
@@ -688,7 +685,7 @@ impl PasskeysViewModel {
         self.loading = true;
         cx.notify();
 
-        log::info!("Enabling enterprise attestation...");
+        log::info!("正在启用企业证明…");
         let weak_self = cx.entity().downgrade();
 
         self._task = Some(cx.spawn(async move |_, cx| {
@@ -706,10 +703,10 @@ impl PasskeysViewModel {
                     this.sync_fido_state(None, cx);
                 }
                 Err(e) => {
-                    log::error!("Failed to enable EA: {}", e);
+                    log::error!("启用企业证明失败：{}", e);
                     this.loading = false;
                     let _ = dialog_handle.update(cx, |d, cx| {
-                        d.set_error(format!("Error: {}", e), cx);
+                        d.set_error(format!("错误：{}", e), cx);
                     });
                     cx.notify();
                 }
@@ -725,7 +722,7 @@ impl PasskeysViewModel {
             files: true,
             directories: false,
             multiple: false,
-            prompt: Some("Select Certificate File (PEM or DER)".into()),
+            prompt: Some("选择证书文件（PEM 或 DER）".into()),
         });
 
         self._task = Some(cx.spawn(async move |_, cx| {
@@ -739,11 +736,11 @@ impl PasskeysViewModel {
 
             let _ = cx.update_window(window_handle, |_, window, cx| {
                 dialog::open_pin_prompt(
-                    "Upload Certificate",
-                    "Enter your device PIN to upload the certificate to the device",
-                    "Enter FIDO PIN",
+                    "上传证书",
+                    "输入设备 PIN 以将证书上传到设备",
+                    "输入 FIDO PIN",
                     None,
-                    "Upload",
+                    "上传",
                     window,
                     cx,
                     move |pin, dialog_handle, cx| {
@@ -760,9 +757,10 @@ impl PasskeysViewModel {
         let view_handle = cx.entity().downgrade();
 
         dialog::open_confirm(
-            "Factory Reset Device",
-            "Are you sure you want to completely erase your device? This will permanently delete ALL passkeys, credentials, and your PIN. This action cannot be undone.".to_string(),
-            "Reset Device",
+            "将设备恢复出厂设置",
+            "确定要彻底清除设备数据吗？这会永久删除所有通行密钥、凭据和 PIN。此操作无法撤销。"
+                .to_string(),
+            "重置设备",
             gpui_kit::component::button::ButtonVariant::Danger,
             window,
             cx,
@@ -781,14 +779,11 @@ impl PasskeysViewModel {
         }
         self.loading = true;
 
-        let status_handle = dialog::open_status_dialog("Resetting Device...", window, cx);
+        let status_handle = dialog::open_status_dialog("正在重置设备…", window, cx);
         let weak_self = cx.entity().downgrade();
 
         let _ = status_handle.update(cx, |d, cx| {
-            d.set_loading(
-                "Unplug your security key, then plug it back in within 10 seconds.",
-                cx,
-            );
+            d.set_loading("请拔下安全密钥，并在 10 秒内重新插入。", cx);
         });
 
         self._task = Some(cx.spawn(async move |_, cx| {
@@ -817,10 +812,7 @@ impl PasskeysViewModel {
                 let _ = weak_self.update(cx, |this, cx| {
                     this.loading = false;
                     let _ = status_handle.update(cx, |d, cx| {
-                        d.set_error(
-                            "Timeout waiting for device reconnection. Reset canceled.".to_string(),
-                            cx,
-                        );
+                        d.set_error("等待设备重新连接超时，已取消重置。".to_string(), cx);
                     });
                     cx.notify();
                 });
@@ -828,7 +820,7 @@ impl PasskeysViewModel {
             }
 
             let _ = status_handle.update(cx, |d, cx| {
-                d.set_loading("Touch your security key now to confirm the reset...", cx);
+                d.set_loading("请按下安全密钥的按钮确认重置…", cx);
             });
 
             let result = cx
@@ -843,17 +835,15 @@ impl PasskeysViewModel {
                     let _ = status_handle.update(cx, |d, cx| {
                         d.set_success(msg, cx);
                     });
-                    cx.emit(PasskeysEvent::Notification(
-                        "Device reset successfully".into(),
-                    ));
+                    cx.emit(PasskeysEvent::Notification("设备已重置".into()));
                     this.lock_storage(cx);
                     this.sync_fido_state(None, cx);
                 }
                 Err(e) => {
-                    log::error!("Error resetting device: {}", e);
+                    log::error!("重置设备出错：{}", e);
                     this.loading = false;
                     let _ = status_handle.update(cx, |d, cx| {
-                        d.set_error(format!("Reset failed: {}", e), cx);
+                        d.set_error(format!("重置失败：{}", e), cx);
                     });
                     cx.notify();
                 }
@@ -870,7 +860,7 @@ impl PasskeysViewModel {
         if let Some(pin) = &self.cached_pin {
             self.open_delete_dialog(&cred, pin.clone(), window, cx);
         } else {
-            window.push_notification("Session expired, please unlock again.", cx);
+            window.push_notification("会话已过期，请重新解锁。", cx);
             self.lock_storage(cx);
         }
     }
@@ -886,7 +876,7 @@ impl PasskeysViewModel {
         } else if !cred.rp_id.is_empty() {
             cred.rp_id.clone()
         } else {
-            "Passkey Details".to_string()
+            "通行密钥详情".to_string()
         };
         let rp_id = cred.rp_id.clone();
         let user_name = cred.user_name.clone();
@@ -976,7 +966,7 @@ impl PasskeysViewModel {
                         div()
                             .text_sm()
                             .text_color(theme.muted_foreground)
-                            .child("Credential details for user"),
+                            .child("用户凭据详情"),
                     )
                     .child(
                         div()
@@ -1006,10 +996,10 @@ impl PasskeysViewModel {
                                 .gap_4()
                                 .child(header_row)
                                 .child(separator)
-                                .child(detail_field("Display Name", display_name.clone(), false))
-                                .child(detail_field("User ID (Hex)", user_id.clone(), true))
+                                .child(detail_field("显示名称", display_name.clone(), false))
+                                .child(detail_field("用户 ID（十六进制）", user_id.clone(), true))
                                 .child(detail_field(
-                                    "Credential ID (Hex)",
+                                    "凭据 ID（十六进制）",
                                     credential_id.clone(),
                                     true,
                                 )),
@@ -1027,6 +1017,6 @@ struct SliderLabel {
 impl Render for SliderLabel {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let val = self.slider.read(cx).value().start() as u8;
-        format!("Minimum PIN Length ({})", val)
+        format!("PIN 最小长度（{}）", val)
     }
 }

@@ -25,7 +25,7 @@ impl ConfigViewModel {
         let content = v_flex()
             .gap_4()
             .child(
-                v_flex().gap_2().child("Vendor Preset").child(
+                v_flex().gap_2().child("厂商预设").child(
                     Select::new(&self.vendor_select)
                         .bg(rgb(0x222225))
                         .w_full()
@@ -38,7 +38,7 @@ impl ConfigViewModel {
                     .grid_cols(2)
                     .gap_4()
                     .child(
-                        v_flex().gap_2().child("Vendor ID (HEX)").child(
+                        v_flex().gap_2().child("厂商 ID（十六进制）").child(
                             Input::new(&self.vid_input)
                                 .font_family("Mono")
                                 .bg(rgb(0x222225))
@@ -46,7 +46,7 @@ impl ConfigViewModel {
                         ),
                     )
                     .child(
-                        v_flex().gap_2().child("Product ID (HEX)").child(
+                        v_flex().gap_2().child("产品 ID（十六进制）").child(
                             Input::new(&self.pid_input)
                                 .font_family("Mono")
                                 .bg(rgb(0x222225))
@@ -61,14 +61,14 @@ impl ConfigViewModel {
                     .grid_cols(2)
                     .gap_4()
                     .child(
-                        v_flex().gap_2().child("Product Name").child(
+                        v_flex().gap_2().child("产品名称").child(
                             Input::new(&self.product_name_input)
                                 .bg(rgb(0x222225))
                                 .disabled(is_fido),
                         ),
                     )
                     .child(
-                        v_flex().gap_2().child("Manufacturer").child(
+                        v_flex().gap_2().child("制造商").child(
                             Input::new(&self.manufacturer_input)
                                 .bg(rgb(0x222225))
                                 .disabled(is_fido),
@@ -77,8 +77,8 @@ impl ConfigViewModel {
             );
 
         Card::new()
-            .title("Identity")
-            .description("USB Identification settings")
+            .title("设备标识")
+            .description("USB 标识设置")
             .icon(Icon::default().path("icons/tag.svg"))
             .child(content)
     }
@@ -97,14 +97,14 @@ impl ConfigViewModel {
                 .grid_cols(2)
                 .gap_4()
                 .child(
-                    v_flex().gap_2().child("LED GPIO Pin").child(
+                    v_flex().gap_2().child("LED GPIO 引脚").child(
                         Input::new(&self.led_gpio_input)
                             .bg(rgb(0x222225))
                             .disabled(hardware_config_disabled),
                     ),
                 )
                 .child(
-                    v_flex().gap_2().child("LED Driver").child(
+                    v_flex().gap_2().child("LED 驱动").child(
                         Select::new(&self.led_driver_select)
                             .w_full()
                             .bg(rgb(0x222225))
@@ -117,7 +117,7 @@ impl ConfigViewModel {
         // it, so only surface it for RS-Key. Fixes red/green swap on GRB panels.
         if is_rskey {
             content = content.child(
-                v_flex().gap_2().child("LED Colour Order").child(
+                v_flex().gap_2().child("LED 颜色通道顺序").child(
                     Select::new(&self.led_order_select)
                         .w_full()
                         .bg(rgb(0x222225))
@@ -144,7 +144,7 @@ impl ConfigViewModel {
             content = content
                 .child(div().h_px().bg(theme.border))
                 .child(
-                    v_flex().gap_2().child("Brightness (0-15)").child(
+                    v_flex().gap_2().child("亮度（0–15）").child(
                         h_flex()
                             .items_center()
                             .gap_4()
@@ -157,7 +157,7 @@ impl ConfigViewModel {
                                 div()
                                     .text_xs()
                                     .text_color(theme.muted_foreground)
-                                    .child(format!("Level {}", brightness)),
+                                    .child(format!("亮度 {}", brightness)),
                             ),
                     ),
                 )
@@ -166,11 +166,11 @@ impl ConfigViewModel {
                         .items_center()
                         .justify_between()
                         .child(
-                            v_flex().gap_0p5().child("LED Dimmable").child(
+                            v_flex().gap_0p5().child("LED 渐变").child(
                                 div()
                                     .text_sm()
                                     .text_color(theme.muted_foreground)
-                                    .child("Allow brightness adjustment"),
+                                    .child("允许亮度渐变"),
                             ),
                         )
                         .child(
@@ -185,11 +185,11 @@ impl ConfigViewModel {
                         .items_center()
                         .justify_between()
                         .child(
-                            v_flex().gap_0p5().child("LED Steady Mode").child(
+                            v_flex().gap_0p5().child("LED 常亮模式").child(
                                 div()
                                     .text_sm()
                                     .text_color(theme.muted_foreground)
-                                    .child("Keep LED on constantly"),
+                                    .child("让 LED 保持常亮"),
                             ),
                         )
                         .child(
@@ -202,15 +202,15 @@ impl ConfigViewModel {
         }
 
         Card::new()
-            .title("LED Settings")
-            .description("Adjust visual feedback behavior")
+            .title("LED 设置")
+            .description("调整设备灯效")
             .icon(Icon::default().path("icons/microchip.svg"))
             .child(content)
     }
 
     fn render_touch_card(&self, _theme: &Theme, is_fido: bool) -> impl IntoElement {
         let content = v_flex().gap_4().child(
-            v_flex().gap_2().child("Touch Timeout (seconds)").child(
+            v_flex().gap_2().child("按键等待时间（秒）").child(
                 Input::new(&self.touch_timeout_input)
                     .bg(rgb(0x222225))
                     .disabled(is_fido),
@@ -218,8 +218,8 @@ impl ConfigViewModel {
         );
 
         Card::new()
-            .title("Touch & Timing")
-            .description("Configure interaction timeouts")
+            .title("按键与超时")
+            .description("设置交互超时时间")
             .icon(Icon::default().path("icons/settings.svg"))
             .child(content)
     }
@@ -241,11 +241,11 @@ impl ConfigViewModel {
                 .items_center()
                 .justify_between()
                 .child(
-                    v_flex().gap_0p5().child("Power Cycle on Reset").child(
+                    v_flex().gap_0p5().child("重置后重启").child(
                         div()
                             .text_sm()
                             .text_color(theme.muted_foreground)
-                            .child("Restart device on reset"),
+                            .child("重置操作完成后重启设备"),
                     ),
                 )
                 .child(
@@ -257,8 +257,8 @@ impl ConfigViewModel {
         );
 
         Card::new()
-            .title("Device Options")
-            .description("Toggle advanced features")
+            .title("设备选项")
+            .description("切换高级功能")
             .icon(Icon::default().path("icons/settings.svg"))
             .child(content)
     }
@@ -277,11 +277,11 @@ impl ConfigViewModel {
                 .items_center()
                 .justify_between()
                 .child(
-                    v_flex().gap_0p5().child("Global Steady Mode").child(
+                    v_flex().gap_0p5().child("全局常亮模式").child(
                         div()
                             .text_sm()
                             .text_color(theme.muted_foreground)
-                            .child("Keep status LEDs on constantly"),
+                            .child("让状态指示灯保持常亮"),
                     ),
                 )
                 .child(
@@ -319,7 +319,7 @@ impl ConfigViewModel {
 
             let color_name = LedColor::from_u8(color_val)
                 .map(|c| c.label())
-                .unwrap_or("Unknown");
+                .unwrap_or("未知");
 
             rows = rows.child(
                 h_flex()
@@ -398,8 +398,8 @@ impl ConfigViewModel {
         }
 
         Card::new()
-            .title("Status LED Colors")
-            .description("Configure LED colors and brightness per device state")
+            .title("状态灯颜色")
+            .description("为不同设备状态配置 LED 颜色与亮度")
             .icon(Icon::default().path("icons/palette.svg"))
             .child(rows)
     }
@@ -442,9 +442,9 @@ impl ConfigViewModel {
                         v_flex().gap_0p5().child(name).child(
                             div().text_sm().text_color(theme.muted_foreground).child(
                                 if is_supported {
-                                    "Supported"
+                                    "已支持"
                                 } else {
-                                    "Not Supported by Firmware"
+                                    "当前固件不支持"
                                 },
                             ),
                         ),
@@ -459,8 +459,8 @@ impl ConfigViewModel {
         }
 
         Card::new()
-            .title("USB Applications")
-            .description("Enable or disable specific USB features")
+            .title("USB 应用")
+            .description("启用或禁用指定的 USB 功能")
             .icon(Icon::default().path("icons/microchip.svg"))
             .child(rows)
     }
@@ -480,24 +480,24 @@ impl ConfigViewModel {
                 .text_color(rgb(0xf59e0b))
                 .w_full()
                 .max_w(px(800.0))
-                .child("Advanced. RS-Key supports FIDO management over CCID. Keep HID enabled for browser compatibility. CCID off disables smart-card applets and requires direct HID access for FIDO management."),
+                .child("高级设置。RS-Key 支持通过 CCID 管理 FIDO。请保持 HID 开启以兼容浏览器。关闭 CCID 会禁用智能卡应用，此时只能通过 HID 管理 FIDO。"),
         );
 
         let interfaces = [
             (
-                "CCID (Smart Card)",
+                "CCID（智能卡）",
                 0x01u8,
-                "Required for the rescue applet and all smart-card apps",
+                "恢复应用和所有智能卡应用所需的接口",
             ),
             (
-                "HID (FIDO)",
+                "HID（FIDO）",
                 0x04u8,
-                "FIDO/CTAP transport — off disables all FIDO2 and U2F",
+                "FIDO/CTAP 接口。关闭后将禁用 FIDO2 和 U2F。",
             ),
             (
-                "KB (Keyboard)",
+                "KB（键盘）",
                 0x08u8,
-                "OTP keyboard — Yubico OTP and static-password typing",
+                "OTP 键盘，可输入 Yubico OTP 和静态密码",
             ),
         ];
 
@@ -550,8 +550,8 @@ impl ConfigViewModel {
         }
 
         Card::new()
-            .title("Hardware Endpoints")
-            .description("Toggle low-level USB interfaces")
+            .title("硬件接口")
+            .description("启用或关闭底层 USB 接口")
             .icon(Icon::default().path("icons/cpu.svg"))
             .child(rows)
     }
@@ -564,8 +564,8 @@ impl Render for ConfigViewModel {
         if !has_device {
             let theme = cx.theme();
             return PageView::build(
-                "Configuration",
-                "Customize device settings and behavior.",
+                "配置",
+                "自定义设备配置和行为。",
                 div()
                     .flex()
                     .items_center()
@@ -574,11 +574,7 @@ impl Render for ConfigViewModel {
                     .border_1()
                     .border_color(theme.border)
                     .rounded_xl()
-                    .child(
-                        div()
-                            .text_color(theme.muted_foreground)
-                            .child("No Device Connected"),
-                    ),
+                    .child(div().text_color(theme.muted_foreground).child("未连接设备")),
                 theme,
             );
         }
@@ -638,7 +634,7 @@ impl Render for ConfigViewModel {
             h_flex().justify_end().pt_4().child(
                 Button::new("apply-changes")
                     .icon(Icon::default().path("icons/save.svg"))
-                    .child("Apply Changes")
+                    .child("应用更改")
                     .disabled(self.loading || hardware_config_disabled)
                     .map(|button| {
                         ButtonColors::new(cx)
@@ -655,11 +651,6 @@ impl Render for ConfigViewModel {
         );
 
         let theme = cx.theme();
-        PageView::build(
-            "Configuration",
-            "Customize device settings and behavior.",
-            inner,
-            theme,
-        )
+        PageView::build("配置", "自定义设备配置和行为。", inner, theme)
     }
 }
